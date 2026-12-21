@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in Jiggle Like Me
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill in the details below so it can be reproduced quickly.
+  - type: input
+    id: app-version
+    attributes:
+      label: App Version
+      description: Found in Finder Get Info or the downloaded .dmg filename.
+      placeholder: "e.g., 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS Version & Hardware
+      description: e.g., macOS 15.2 on Apple Silicon (M3) or macOS 14.6 on Intel
+      placeholder: "macOS 15.x · Apple Silicon"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Active Mode
+      options:
+        - Natural
+        - Standard
+        - Silent
+        - Not sure / General UI
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Enable Natural Mode
+        2. ...
+    validations:
+      required: false

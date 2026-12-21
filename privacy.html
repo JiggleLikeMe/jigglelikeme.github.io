@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Jiggle Like Me</title>
+  <meta name="description" content="Privacy Policy for Jiggle Like Me for macOS. Zero telemetry, zero network entitlements, App Sandboxed, and 100% local relative motion learning." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-icon" src="assets/app-icon.png" alt="" width="28" height="28" />
+        <span>Jiggle Like Me</span>
+      </a>
+      <a class="btn-pill-sm" href="index.html#download">Download</a>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container">
+      <article class="legal-article">
+        <a class="legal-back" href="index.html">← Back to Jiggle Like Me</a>
+        <h1>Privacy Policy</h1>
+        <p class="legal-meta">Effective Date: December 21, 2026 · Developer: Zdenek Neuman · Contact: <a href="mailto:jigglelikeme@proton.me">jigglelikeme@proton.me</a></p>
+
+        <div class="legal-callout">
+          <strong>The Short Version:</strong> Jiggle Like Me collects zero personal data, sends zero network requests, and runs 100% offline inside the macOS App Sandbox.
+        </div>
+
+        <h2>1. Zero Network Access &amp; Zero Telemetry</h2>
+        <ul>
+          <li><strong>No Internet Entitlements:</strong> Jiggle Like Me runs inside macOS App Sandbox (<code>com.apple.security.app-sandbox = true</code>) with no <code>com.apple.security.network.client</code> or <code>com.apple.security.network.server</code> entitlements. macOS itself blocks the app from making or receiving network connections.</li>
+          <li><strong>No Analytics or Crash Reporting:</strong> The app includes zero analytics SDKs, zero tracking pixels, zero ads, and zero remote crash-reporting services.</li>
+          <li><strong>No Accounts or Identifiers:</strong> No sign-in, license server, or device fingerprinting is used.</li>
+        </ul>
+
+        <h2>2. How Natural Mode Handles Motion Data (100% Local)</h2>
+        <p>When Natural Mode is enabled, Jiggle Like Me passively observes brief cursor gestures solely to synthesize organic, human-like pointer movement:</p>
+        <ul>
+          <li><strong>Stored locally:</strong> Only relative displacement and timing deltas <code>(dx, dy, dt)</code> for your most recent 20–100 strokes (configurable, default 40) and relative inter-stroke pauses, saved inside the app's sandboxed Application Support folder (<code>motion_profile.json</code>) and standard <code>UserDefaults</code> preferences.</li>
+          <li><strong>Never recorded or inspected:</strong> Absolute screen coordinates, mouse click locations, keystrokes, clipboard contents, window titles, active app names, or screen pixels.</li>
+          <li><strong>Instant deletion:</strong> Clicking <strong>Reset</strong> inside the Natural Mode panel immediately wipes all learned strokes from both memory and disk. Deleting <code>~/Library/Containers/com.jigglelikeme.app</code> removes all local settings and profiles.</li>
+        </ul>
+
+        <h2>3. Why Accessibility Permission Is Required</h2>
+        <p>macOS requires Accessibility permission (<strong>System Settings → Privacy &amp; Security → Accessibility</strong>) for any application that posts synthetic pointer events (<code>CGEvent</code>) or detects physical pointer movement to immediately yield control back to the user.</p>
+        <ul>
+          <li>Jiggle Like Me uses this permission exclusively to synthesize cursor movement / silent <code>Control</code> modifier taps and to detect human takeover so it never fights your cursor.</li>
+          <li>To detect typing without inspecting what you type, the app reads only macOS's anonymous elapsed idle timer (<code>CGEventSourceSecondsSinceLastEventType</code>) — it never reads key codes or characters.</li>
+        </ul>
+
+        <h2>4. Website Privacy (jigglelikeme.github.io)</h2>
+        <p>This website is a static page hosted on GitHub Pages with no cookies, no analytics scripts, no ads, and no third-party font or JavaScript CDNs. Standard web server logs are governed by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's Privacy Statement</a>.</p>
+
+        <h2>5. Contact</h2>
+        <p>For privacy questions or security reports, email <a href="mailto:jigglelikeme@proton.me">jigglelikeme@proton.me</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright &copy; 2026 Zdenek Neuman. Freeware.</div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="eula.html">Freeware EULA</a>
+        <a href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases">GitHub Releases</a>
+        <a href="mailto:jigglelikeme@proton.me">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

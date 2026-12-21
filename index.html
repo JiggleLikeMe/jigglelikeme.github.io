@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jiggle Like Me — Keep Your Mac Awake. Naturally.</title>
+  <meta name="description" content="Native macOS 14+ menu bar freeware that keeps your Mac awake with natural, human-like mouse movement learned locally on your Mac. Smart auto-pause, App Sandboxed, Apple Notarized, zero telemetry." />
+  <meta property="og:title" content="Jiggle Like Me — Keep Your Mac Awake. Naturally." />
+  <meta property="og:description" content="Native macOS freeware with adaptive motion mimicry, 3 modes, smart auto-pause, and zero telemetry." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jigglelikeme.github.io/" />
+  <meta property="og:image" content="https://jigglelikeme.github.io/assets/app-icon.png" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Translucent Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Jiggle Like Me Home">
+        <img class="brand-icon" src="assets/app-icon.png" alt="" width="28" height="28" />
+        <span>Jiggle Like Me</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a class="btn-pill-sm" href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/download/v1.0.0/JiggleLikeMe-1.0.0.dmg">
+        Download
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>Freeware for macOS 14+ · Apple Silicon &amp; Intel</span>
+        </div>
+
+        <h1 class="hero-title">
+          Keep your Mac awake.<br />
+          <span class="text-gradient">Naturally.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          A whisper-light native macOS menu bar utility that models your real cursor rhythm locally — with smart auto-pause, instant takeover, and zero telemetry.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/download/v1.0.0/JiggleLikeMe-1.0.0.dmg">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span>Download for macOS</span>
+            <span class="btn-primary-meta">v1.0.0 · Free</span>
+          </a>
+
+          <a class="btn-secondary" href="#download">
+            SHA-256 &amp; Releases
+          </a>
+        </div>
+
+        <p class="hero-trust">
+          <span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Apple Notarized
+          </span>
+          <span>·</span>
+          <span>App Sandbox</span>
+          <span>·</span>
+          <span>Zero Network Access</span>
+          <span>·</span>
+          <span>1.2 MB Universal .dmg</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Interactive Carousel Showcase -->
+    <section class="showcase-section" aria-label="Product Showcase">
+      <div class="container">
+        <div class="carousel-shell">
+          <div class="carousel-track" id="showcase-track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Jiggle Like Me screenshots and live demo">
+
+            <!-- Slide 1: Interactive 60fps Natural Mode Demo -->
+            <article class="carousel-slide" aria-label="Slide 1 of 5: Live Natural Mode demo">
+              <div class="slide-stage slide-stage--demo">
+                <div class="demo-stage-wrap">
+                  <div class="macos-menubar macos-menubar--adaptive" aria-hidden="true">
+                    <div class="menubar-left">
+                      <strong>Finder</strong>
+                      <span>File</span>
+                      <span>Edit</span>
+                      <span>View</span>
+                    </div>
+                    <div class="menubar-right">
+                      <span class="menubar-pill">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l7.5 18 2.4-6.3L20 12.2 4 3z"/></svg>
+                        Natural
+                      </span>
+                      <span>100%</span>
+                      <span>Mon 9:41</span>
+                    </div>
+                  </div>
+
+                  <div class="demo-hud">
+                    <div class="demo-mode-switch" role="group" aria-label="Compare motion mode">
+                      <button type="button" class="demo-mode-btn" data-demo-mode="natural" aria-pressed="true">Natural Mode</button>
+                      <button type="button" class="demo-mode-btn" data-demo-mode="standard" aria-pressed="false">Standard Mode</button>
+                    </div>
+                    <div class="demo-status-pill" id="demo-status-pill">
+                      <span class="demo-status-dot" aria-hidden="true"></span>
+                      <span id="demo-status-text">Active · Organic Bézier Cadence</span>
+                    </div>
+                  </div>
+
+                  <canvas id="motion-demo-canvas" class="demo-canvas" aria-label="Interactive animation comparing Natural Mode organic curved mouse trajectories with Standard Mode linear movement"></canvas>
+
+                  <div class="demo-hint" id="demo-hint">Move your pointer over the canvas to test 2 pt Instant Human Takeover</div>
+                </div>
+              </div>
+              <div class="slide-caption">
+                <h3>Adaptive Motion Mimicry — Live Preview</h3>
+                <p>Curved human velocity profiles, organic micro-pauses, 32 pt safe edge insets, and 64×64 pt Hot Corner exclusion.</p>
+              </div>
+            </article>
+
+            <!-- Slide 2: Main Popover (Light) -->
+            <article class="carousel-slide" aria-label="Slide 2 of 5: Main Popover in Light Mode">
+              <div class="slide-stage slide-stage--light">
+                <div class="macos-menubar macos-menubar--light" aria-hidden="true">
+                  <div class="menubar-left"><strong>Jiggle Like Me</strong></div>
+                  <div class="menubar-right">
+                    <span class="menubar-pill">Active</span>
+                    <span>Mon 9:41</span>
+                  </div>
+                </div>
+                <img class="popover-frame" src="assets/screenshots/popover-main-light.png" alt="Jiggle Like Me native macOS popover in Light Mode showing Natural, Standard, and Silent modes" width="648" height="952" loading="lazy" />
+              </div>
+              <div class="slide-caption">
+                <h3>Native macOS Popover — Light Mode</h3>
+                <p>Three distinct modes, live learned gesture count, configurable cadence, and Natural Multi-Strokes in one clean panel.</p>
+              </div>
+            </article>
+
+            <!-- Slide 3: Main Popover (Dark) -->
+            <article class="carousel-slide" aria-label="Slide 3 of 5: Main Popover in Dark Mode">
+              <div class="slide-stage slide-stage--dark">
+                <div class="macos-menubar macos-menubar--dark" aria-hidden="true">
+                  <div class="menubar-left"><strong>Jiggle Like Me</strong></div>
+                  <div class="menubar-right">
+                    <span class="menubar-pill">Active</span>
+                    <span>Mon 9:41</span>
+                  </div>
+                </div>
+                <img class="popover-frame" src="assets/screenshots/popover-main-dark.png" alt="Jiggle Like Me native macOS popover in Dark Mode" width="648" height="952" loading="lazy" />
+              </div>
+              <div class="slide-caption">
+                <h3>Native macOS Popover — Dark Mode</h3>
+                <p>Built in pure SwiftUI and AppKit NSPopover with system menu-bar highlighting and Show Desktop immunity.</p>
+              </div>
+            </article>
+
+            <!-- Slide 4: Settings & 20 Menu Bar Icons -->
+            <article class="carousel-slide" aria-label="Slide 4 of 5: Settings and 20 Menu Bar Icons">
+              <div class="slide-stage slide-stage--adaptive">
+                <div class="macos-menubar macos-menubar--adaptive" aria-hidden="true">
+                  <div class="menubar-left"><strong>Settings</strong></div>
+                  <div class="menubar-right"><span>Esc to return</span></div>
+                </div>
+                <picture>
+                  <source srcset="assets/screenshots/popover-settings-dark.png" media="(prefers-color-scheme: dark)" />
+                  <img class="popover-frame popover-frame--tall" src="assets/screenshots/popover-settings-light.png" alt="Jiggle Like Me Settings showing the 5x4 grid of 20 native SF Symbol menu bar icons, language switcher, and battery guard" width="648" height="1242" loading="lazy" />
+                </picture>
+              </div>
+              <div class="slide-caption">
+                <h3>20 Native Menu Bar Icons &amp; System Guards</h3>
+                <p>Compact 5×4 SF Symbols picker, 9 built-in languages, Launch at Login, lock-screen pause, and low-battery threshold.</p>
+              </div>
+            </article>
+
+            <!-- Slide 5: Accessibility & Privacy Screen -->
+            <article class="carousel-slide" aria-label="Slide 5 of 5: Accessibility Privacy Screen">
+              <div class="slide-stage slide-stage--adaptive">
+                <div class="macos-menubar macos-menubar--adaptive" aria-hidden="true">
+                  <div class="menubar-left"><strong>Privacy &amp; Security</strong></div>
+                  <div class="menubar-right"><span>One-time setup</span></div>
+                </div>
+                <picture>
+                  <source srcset="assets/screenshots/popover-privacy-dark.png" media="(prefers-color-scheme: dark)" />
+                  <img class="popover-frame" src="assets/screenshots/popover-privacy-light.png" alt="Jiggle Like Me Accessibility permission screen explaining cursor control" width="648" height="698" loading="lazy" />
+                </picture>
+              </div>
+              <div class="slide-caption">
+                <h3>Clear, Guided Accessibility Setup</h3>
+                <p>Explains exactly why macOS Accessibility is requested and dismisses itself automatically the moment you grant it.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="carousel-controls">
+            <button type="button" class="carousel-arrow" id="carousel-prev" aria-label="Previous slide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div class="carousel-dots" id="carousel-dots" role="tablist" aria-label="Choose a slide">
+              <button type="button" class="carousel-dot" role="tab" aria-selected="true" aria-label="Live Natural Mode Demo"></button>
+              <button type="button" class="carousel-dot" role="tab" aria-selected="false" aria-label="Main Popover Light Mode"></button>
+              <button type="button" class="carousel-dot" role="tab" aria-selected="false" aria-label="Main Popover Dark Mode"></button>
+              <button type="button" class="carousel-dot" role="tab" aria-selected="false" aria-label="Settings and 20 Icons"></button>
+              <button type="button" class="carousel-dot" role="tab" aria-selected="false" aria-label="Accessibility Privacy Screen"></button>
+            </div>
+
+            <button type="button" class="carousel-arrow" id="carousel-next" aria-label="Next slide">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Features -->
+    <section class="section section--alt" id="features">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Designed for macOS</p>
+          <h2 class="section-title">Everything a modern jiggler should be. Nothing it shouldn't.</h2>
+          <p class="section-lead">Engineered from scratch in native Swift 6 to feel invisible while you work and natural when you step away.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Adaptive Motion Mimicry (Wide) -->
+          <article class="bento-card bento-card--wide">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c4-8 6-10 9-4s5 4 9-6"/><circle cx="21" cy="7" r="1.5" fill="currentColor"/></svg>
+            </div>
+            <h3>Adaptive Motion Mimicry</h3>
+            <p>Instead of robotic 1-pixel ticks, Natural Mode passively observes your own pointer acceleration, curvature, and pause cadence locally — replaying organic variations with optional Natural Multi-Strokes and jittered intervals.</p>
+            <div class="bento-meta-row">
+              <span class="mini-chip">20–100 FIFO Learned Strokes</span>
+              <span class="mini-chip">Natural Multi-Strokes</span>
+              <span class="mini-chip">Cold-Start Bézier Fallback</span>
+            </div>
+          </article>
+
+          <!-- Card 2: 3 Modes -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="16" cy="17" r="1" fill="currentColor"/></svg>
+            </div>
+            <h3>3 Distinct Modes</h3>
+            <p>Pick <strong>Natural</strong> for learned human motion, <strong>Standard</strong> for gentle geometric arcs, or <strong>Silent</strong> to keep sessions awake with zero cursor travel — plus an optional silent <code>Control</code> tap.</p>
+          </article>
+
+          <!-- Card 3: Smart Auto-Pause -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="10" y1="9" x2="10" y2="15"/><line x1="14" y1="9" x2="14" y2="15"/></svg>
+            </div>
+            <h3>Smart Auto-Pause</h3>
+            <p>Automatically pauses <strong>all 3 modes</strong> when another app prevents display sleep (YouTube, Netflix, QuickTime, Keynote, calls), when your screen locks, or below your battery threshold.</p>
+          </article>
+
+          <!-- Card 4: Instant Human Takeover -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3>Instant Human Takeover</h3>
+            <p>Touch your trackpad (2 pt mid-stroke detection) or press any key (HID idle detection) and Jiggle Like Me yields immediately — it never fights your hand.</p>
+          </article>
+
+          <!-- Card 5: Multi-Monitor & Hot Corners Safe -->
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8"/><path d="M12 18v4"/></svg>
+            </div>
+            <h3>Multi-Monitor &amp; Hot Corners Safe</h3>
+            <p>Respects Quartz visible bounds across every display, steering smoothly inside a 32 pt edge inset and 64×64 pt Hot Corner exclusion zones so it never triggers Mission Control or screen savers.</p>
+          </article>
+
+          <!-- Card 6: 20 Native Menu Bar Icons -->
+          <article class="bento-card bento-card--half">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <h3>20 Native Menu Bar Icons</h3>
+            <p>Blend into your menu bar with a compact 5×4 SF Symbols grid — from cursor arrows and waveforms to a coffee mug, cat, leaf, or infinity mark, each with crisp active and inactive states. Completely free, zero paywalls.</p>
+          </article>
+
+          <!-- Card 7: Whisper-Light Native Swift -->
+          <article class="bento-card bento-card--half">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+            </div>
+            <h3>Whisper-Light Native Swift</h3>
+            <p>Adaptive heartbeat sleeps cleanly when idle or locked — no Electron, no webviews, no background daemons.</p>
+            <div class="metric-strip">
+              <div class="metric-item">
+                <span class="metric-value">~0.2%</span>
+                <span class="metric-label">Idle CPU</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-value">~29 MB</span>
+                <span class="metric-label">Memory</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-value">1.2 MB</span>
+                <span class="metric-label">Universal .dmg</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 8: 9 Languages Built In (Full width subtle strip) -->
+          <article class="bento-card bento-card--wide" style="grid-column: span 12;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+              <div>
+                <h3 style="margin-bottom:4px;">Localized in 9 Languages</h3>
+                <p>Follows macOS system language automatically or lets you switch instantly inside Settings.</p>
+              </div>
+              <div class="bento-meta-row" style="padding-top:0;margin-top:0;">
+                <span class="mini-chip">English</span>
+                <span class="mini-chip">Čeština</span>
+                <span class="mini-chip">Slovenčina</span>
+                <span class="mini-chip">Deutsch</span>
+                <span class="mini-chip">Français</span>
+                <span class="mini-chip">Español</span>
+                <span class="mini-chip">Polski</span>
+                <span class="mini-chip">日本語</span>
+                <span class="mini-chip">简体中文</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Security by Architecture -->
+    <section class="section" id="privacy">
+      <div class="container">
+        <div class="privacy-panel">
+          <div class="privacy-grid">
+            <div>
+              <p class="section-eyebrow">Privacy &amp; Security by Architecture</p>
+              <h2>Zero network access. Guaranteed by macOS itself.</h2>
+              <p class="privacy-lead">You shouldn't have to take a privacy promise on faith. Jiggle Like Me is sandboxed without network entitlements — macOS physically blocks it from ever connecting to the internet.</p>
+
+              <div class="privacy-pillars">
+                <div class="privacy-pillar">
+                  <strong>App Sandboxed</strong>
+                  <span><code>com.apple.security.app-sandbox = true</code> with zero network client/server entitlements.</span>
+                </div>
+                <div class="privacy-pillar">
+                  <strong>Apple Notarized</strong>
+                  <span>Hardened Runtime, Developer ID signed, stapled ticket, and Gatekeeper clean.</span>
+                </div>
+                <div class="privacy-pillar">
+                  <strong>Relative Kinematics Only</strong>
+                  <span>Stores only <code>(dx, dy, dt)</code> stroke deltas — never coordinates, clicks, keys, or window titles.</span>
+                </div>
+                <div class="privacy-pillar">
+                  <strong>One-Click Reset</strong>
+                  <span>Clear your local learned profile instantly from RAM and disk whenever you choose.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-card" aria-label="Example of entitlements and local relative motion data">
+              <div class="code-card-bar">
+                <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Inspectable Binary Guarantees</span>
+              </div>
+              <pre><code><span class="tok-com">// 1. Codesign Entitlements (0 network keys)</span>
+<span class="tok-key">com.apple.security.app-sandbox</span>: <span class="tok-str">true</span>
+
+<span class="tok-com">// 2. Local motion_profile.json (relative only)</span>
+{
+  <span class="tok-key">"strokes"</span>: [
+    {
+      <span class="tok-key">"steps"</span>: [
+        { <span class="tok-key">"dx"</span>: <span class="tok-num">14.2</span>, <span class="tok-key">"dy"</span>: <span class="tok-num">-6.1</span>, <span class="tok-key">"dt"</span>: <span class="tok-num">0.016</span> },
+        { <span class="tok-key">"dx"</span>: <span class="tok-num">21.8</span>, <span class="tok-key">"dy"</span>: <span class="tok-num">-8.4</span>, <span class="tok-key">"dt"</span>: <span class="tok-num">0.016</span> }
+      ]
+    }
+  ]
+}
+<span class="tok-com">// No screen X/Y · No clicks · No keystrokes</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start (3 Steps) -->
+    <section class="section section--alt" id="quickstart">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Quick Start</p>
+          <h2 class="section-title">Up and running in 30 seconds.</h2>
+          <p class="section-lead">No installer wizards, no account sign-in, no background helpers left behind.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Download &amp; Drag to Applications</h3>
+            <p>Open <code>JiggleLikeMe-1.0.0.dmg</code> and drag <strong>Jiggle Like Me</strong> into your Applications folder.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Grant Accessibility Once</h3>
+            <p>Click <strong>Open System Settings</strong> on the guided prompt and toggle Jiggle Like Me on under Privacy &amp; Security → Accessibility.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Enable from the Menu Bar</h3>
+            <p>Pick Natural, Standard, or Silent mode and flip the switch on. Right-click the menu bar icon anytime for instant toggle.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Verification Box -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="download-box">
+          <div>
+            <div class="download-app-head">
+              <img class="download-app-icon" src="assets/app-icon.png" alt="Jiggle Like Me app icon" width="64" height="64" />
+              <div>
+                <h2>Jiggle Like Me 1.0.0</h2>
+                <p>Universal macOS Binary · Apple Silicon &amp; Intel · Freeware</p>
+              </div>
+            </div>
+
+            <a class="btn-primary" href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/download/v1.0.0/JiggleLikeMe-1.0.0.dmg">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span>Download JiggleLikeMe-1.0.0.dmg</span>
+              <span class="btn-primary-meta">1.2 MB</span>
+            </a>
+
+            <ul class="download-reqs">
+              <li>macOS 14.0 (Sonoma) or later</li>
+              <li>· Apple Notarized</li>
+              <li>· App Sandbox</li>
+            </ul>
+          </div>
+
+          <div class="verify-card">
+            <div class="verify-header">
+              <strong>SHA-256 Checksum</strong>
+              <button type="button" class="copy-btn" id="copy-sha-btn" data-copy="a7ace8199614645ccf16d058e586e6dda8e376ec0694abffb55745b2682f31ca">
+                Copy SHA-256
+              </button>
+            </div>
+            <div class="hash-box" id="sha-value">a7ace8199614645ccf16d058e586e6dda8e376ec0694abffb55745b2682f31ca</div>
+            <p class="verify-cmd">Verify in Terminal: <code>shasum -a 256 JiggleLikeMe-1.0.0.dmg</code></p>
+            <div class="verify-links">
+              <a href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/tag/v1.0.0">Release Notes &amp; Changelog →</a>
+              <a href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/download/v1.0.0/SHA256SUMS.txt">SHA256SUMS.txt →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="section section--alt" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">FAQ</p>
+          <h2 class="section-title">Frequently asked questions.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>Why does Jiggle Like Me need Accessibility permission?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>macOS restricts synthetic mouse movement and modifier events (<code>CGEvent</code>) to apps explicitly approved in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. Jiggle Like Me uses this permission exclusively to synthesize subtle pointer motion or silent <code>Control</code> taps and to immediately yield the moment you move your physical mouse. Combined with App Sandbox and zero network entitlements, nothing can ever leave your Mac.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Does it keep Microsoft Teams, Slack, or Zoom status active?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes. Standard and Natural modes generate real macOS pointer events (and optional silent <code>Control</code> modifier taps) that reset macOS's system-wide HID idle timer — keeping your display awake and communication apps active. You can also use <strong>Silent Mode</strong> with Key Press enabled when you want zero visible cursor movement.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Will it interrupt YouTube, Netflix, presentations, or video calls?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>No. Smart Auto-Pause monitors macOS display-sleep assertions (<code>PreventUserIdleDisplaySleep</code>). Whenever a video player, browser stream, Keynote presentation, or video call keeps your screen awake, Jiggle Like Me automatically pauses all 3 modes and resumes seamlessly once playback or the call ends.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>What data does Natural Mode learn, and does anything leave my Mac?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>Natural Mode stores only relative movement deltas and timestamps <code>(dx, dy, dt)</code> for your most recent 20–100 strokes inside the local App Sandbox container. It never records absolute screen coordinates, clicks, keystrokes, or window titles — and the binary has zero network entitlements, so nothing can ever leave your Mac. Click <strong>Reset</strong> anytime to wipe the profile immediately.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>How do I cleanly uninstall Jiggle Like Me?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>Quit Jiggle Like Me from the menu bar, disable Launch at Login if enabled, and move <code>Jiggle Like Me.app</code> from Applications to the Trash. Optionally remove its sandbox folder at <code>~/Library/Containers/com.jigglelikeme.app</code> and remove the app from Accessibility settings.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright &copy; 2026 Zdenek Neuman. Freeware.</div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="eula.html">Freeware EULA</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases">GitHub Releases</a>
+        <a href="https://github.com/JiggleLikeMe/jigglelikeme.github.io/issues">Report an Issue</a>
+        <a href="mailto:jigglelikeme@proton.me">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

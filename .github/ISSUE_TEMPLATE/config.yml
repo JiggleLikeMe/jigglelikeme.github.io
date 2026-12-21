@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Website & Download
+    url: https://jigglelikeme.github.io/
+    about: Visit jigglelikeme.github.io for downloads, FAQ, and SHA-256 checksums.
+  - name: Privacy & Security Inquiries
+    url: mailto:jigglelikeme@proton.me
+    about: Email jigglelikeme@proton.me directly for private security or privacy inquiries.
