@@ -625,6 +625,7 @@ img {
   padding: 10px;
 }
 
+.pop-head > img { margin: -3px; }
 .pop-head > div { flex: 1; }
 .pop-head b { display: block; font-size: 13.5px; font-weight: 600; }
 
