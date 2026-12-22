@@ -1,488 +1,337 @@
-/* ==========================================================================
-   Jiggle Like Me — Landing Page Interactions
-   1. Scroll-snap carousel (arrows, dots, keyboard, swipe sync)
-   2. Live 60fps Natural Mode vs Standard Mode interactive canvas preview
-      with 2 pt Instant Human Takeover simulation
-   3. One-click SHA-256 copy button
-   ========================================================================== */
-
+/* Home page demo: the app's popover driving a cursor on a drawn desktop.
+   The movement follows the app's own rules (MotionSynthesizer), with shorter waits. */
 (() => {
-  'use strict';
+  "use strict";
 
-  // --------------------------------------------------------------------------
-  // 1. Scroll-Snap Carousel
-  // --------------------------------------------------------------------------
-  const track = document.getElementById('showcase-track');
-  const prevBtn = document.getElementById('carousel-prev');
-  const nextBtn = document.getElementById('carousel-next');
-  const dots = Array.from(document.querySelectorAll('#carousel-dots .carousel-dot'));
+  const $ = (id) => document.getElementById(id);
+  const desktop = $("desktop");
+  if (desktop) startDemo();
 
-  if (track && dots.length > 0) {
-    const slides = Array.from(track.querySelectorAll('.carousel-slide'));
-    let activeIndex = 0;
-
-    const updateDots = (index) => {
-      activeIndex = Math.max(0, Math.min(slides.length - 1, index));
-      dots.forEach((dot, i) => {
-        dot.setAttribute('aria-selected', i === activeIndex ? 'true' : 'false');
-      });
-    };
-
-    const goToSlide = (index) => {
-      const wrapped = (index + slides.length) % slides.length;
-      const target = slides[wrapped];
-      if (!target) return;
-      track.scrollTo({
-        left: target.offsetLeft - track.offsetLeft,
-        behavior: 'smooth'
-      });
-      updateDots(wrapped);
-    };
-
-    prevBtn?.addEventListener('click', () => goToSlide(activeIndex - 1));
-    nextBtn?.addEventListener('click', () => goToSlide(activeIndex + 1));
-
-    dots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => goToSlide(idx));
-    });
-
-    track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        goToSlide(activeIndex + 1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        goToSlide(activeIndex - 1);
-      }
-    });
-
-    let scrollTimer = null;
-    track.addEventListener('scroll', () => {
-      if (scrollTimer) clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        const slideWidth = track.clientWidth || 1;
-        const idx = Math.round(track.scrollLeft / slideWidth);
-        updateDots(idx);
-      }, 60);
-    }, { passive: true });
-  }
-
-  // --------------------------------------------------------------------------
-  // 2. Copy SHA-256 Checksum
-  // --------------------------------------------------------------------------
-  const copyBtn = document.getElementById('copy-sha-btn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const value = copyBtn.getAttribute('data-copy') || '';
-      try {
-        await navigator.clipboard.writeText(value);
-      } catch {
-        const area = document.createElement('textarea');
-        area.value = value;
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        document.body.removeChild(area);
-      }
-      copyBtn.textContent = 'Copied!';
-      copyBtn.classList.add('is-copied');
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy SHA-256';
-        copyBtn.classList.remove('is-copied');
-      }, 2000);
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 3. Live 60fps Natural Mode vs Standard Mode Canvas Demo
-  // --------------------------------------------------------------------------
-  const canvas = document.getElementById('motion-demo-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-
-  const modeBtns = Array.from(document.querySelectorAll('[data-demo-mode]'));
-  const statusPill = document.getElementById('demo-status-pill');
-  const statusText = document.getElementById('demo-status-text');
-
-  let mode = 'natural'; // 'natural' | 'standard'
-  let width = 0;
-  let height = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  let isDark = darkQuery.matches;
-  darkQuery.addEventListener('change', (e) => {
-    isDark = e.matches;
+  const copyBtn = $("copy-sha-btn");
+  copyBtn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.copy);
+      copyBtn.textContent = "Copied";
+      copyBtn.classList.add("is-copied");
+    } catch {
+      copyBtn.textContent = "Select it and press ⌘C";
+    }
+    setTimeout(() => {
+      copyBtn.textContent = "Copy";
+      copyBtn.classList.remove("is-copied");
+    }, 1800);
   });
 
-  // Safe inset geometry matching the real app (32 pt edge inset, 64x64 hot corners)
-  const MENU_BAR_H = 30;
-  const EDGE_INSET = 32;
-  const CORNER_SIZE = 64;
-
-  // Simulated cursor state
-  const cursor = { x: 0, y: 0 };
-  const trail = [];
-  const MAX_TRAIL = 58;
-
-  // Stroke playback state
-  let stroke = null;
-  let pauseUntil = 0;
-  let takeoverUntil = 0;
-  let multiStrokePending = false;
-  let standardDir = 1;
-  let lastPointer = null;
-
-  const clampSafe = (x, y) => {
-    const minX = EDGE_INSET + 28;
-    const maxX = Math.max(minX + 40, width - EDGE_INSET - 28);
-    const minY = MENU_BAR_H + EDGE_INSET + 62;
-    const maxY = Math.max(minY + 40, height - EDGE_INSET - 46);
-    return {
-      x: Math.min(Math.max(x, minX), maxX),
-      y: Math.min(Math.max(y, minY), maxY)
-    };
-  };
-
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (cursor.x === 0 && cursor.y === 0) {
-      cursor.x = width * 0.44;
-      cursor.y = height * 0.56;
-    } else {
-      const c = clampSafe(cursor.x, cursor.y);
-      cursor.x = c.x;
-      cursor.y = c.y;
-    }
-  };
-
-  const easeHumanBell = (t) => {
-    // Asymmetric minimum-jerk human hand velocity curve (smooth start, crisp mid-sweep, gentle settle)
-    const t2 = t * t;
-    const t3 = t2 * t;
-    return t3 * (10 - 15 * t + 6 * t2);
-  };
-
-  const cubicPoint = (p0, p1, p2, p3, u) => {
-    const inv = 1 - u;
-    const inv2 = inv * inv;
-    const u2 = u * u;
-    return {
-      x: inv2 * inv * p0.x + 3 * inv2 * u * p1.x + 3 * inv * u2 * p2.x + u2 * u * p3.x,
-      y: inv2 * inv * p0.y + 3 * inv2 * u * p1.y + 3 * inv * u2 * p2.y + u2 * u * p3.y
-    };
-  };
-
-  const planNextStroke = (now) => {
-    const start = { x: cursor.x, y: cursor.y };
-
-    if (mode === 'natural') {
-      // Pick organic curved target well inside safe bounds
-      const angle = Math.random() * Math.PI * 2;
-      const dist = multiStrokePending
-        ? 45 + Math.random() * 65
-        : 120 + Math.random() * Math.min(200, width * 0.28);
-
-      let rawTarget = {
-        x: start.x + Math.cos(angle) * dist,
-        y: start.y + Math.sin(angle) * dist * 0.65
-      };
-
-      // Gently pull toward center if getting close to edges (mirrors nearEdgeWarmStrokeSteersInward)
-      const cx = width * 0.5;
-      const cy = height * 0.54;
-      rawTarget.x = rawTarget.x * 0.78 + cx * 0.22;
-      rawTarget.y = rawTarget.y * 0.78 + cy * 0.22;
-
-      const end = clampSafe(rawTarget.x, rawTarget.y);
-      const dx = end.x - start.x;
-      const dy = end.y - start.y;
-      const perpX = -dy;
-      const perpY = dx;
-      const bow1 = (Math.random() - 0.5) * 0.55;
-      const bow2 = (Math.random() - 0.5) * 0.45;
-
-      const cp1 = clampSafe(start.x + dx * 0.33 + perpX * bow1, start.y + dy * 0.33 + perpY * bow1);
-      const cp2 = clampSafe(start.x + dx * 0.70 + perpX * bow2, start.y + dy * 0.70 + perpY * bow2);
-
-      const duration = multiStrokePending
-        ? 320 + Math.random() * 240
-        : 520 + Math.random() * 440;
-
-      stroke = {
-        type: 'natural',
-        p0: start,
-        p1: cp1,
-        p2: cp2,
-        p3: end,
-        startTime: now,
-        duration
-      };
-
-      if (multiStrokePending) {
-        multiStrokePending = false;
-      } else {
-        multiStrokePending = Math.random() < 0.38;
-      }
-    } else {
-      // Standard Mode: clean predictable short back-and-forth
-      const step = 76 * standardDir;
-      standardDir *= -1;
-      const end = clampSafe(start.x + step, start.y + (standardDir > 0 ? 18 : -18));
-      stroke = {
-        type: 'standard',
-        p0: start,
-        p3: end,
-        startTime: now,
-        duration: 460
-      };
-    }
-  };
-
-  const updateStatusLabel = (now) => {
-    if (!statusPill || !statusText) return;
-    if (now < takeoverUntil) {
-      statusPill.classList.add('is-takeover');
-      statusText.textContent = 'Human Takeover · Paused immediately';
-    } else {
-      statusPill.classList.remove('is-takeover');
-      statusText.textContent = mode === 'natural'
-        ? 'Active · Organic Bézier Cadence'
-        : 'Active · Standard Linear Cadence';
-    }
-  };
-
-  const drawSafeZones = () => {
-    const safeX = EDGE_INSET;
-    const safeY = MENU_BAR_H + EDGE_INSET;
-    const safeW = width - EDGE_INSET * 2;
-    const safeH = height - MENU_BAR_H - EDGE_INSET * 2;
-
-    // Subtle safe-bounds dashed guide
-    ctx.save();
-    ctx.strokeStyle = isDark ? 'rgba(90, 200, 250, 0.14)' : 'rgba(0, 113, 227, 0.14)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([5, 6]);
-    ctx.strokeRect(safeX, safeY, safeW, safeH);
-    ctx.setLineDash([]);
-
-    // 4 subtle Hot Corner exclusion boxes (64x64)
-    const cornerFill = isDark ? 'rgba(255, 159, 10, 0.07)' : 'rgba(255, 149, 0, 0.08)';
-    const cornerStroke = isDark ? 'rgba(255, 159, 10, 0.22)' : 'rgba(255, 149, 0, 0.24)';
-    const corners = [
-      [0, MENU_BAR_H],
-      [width - CORNER_SIZE, MENU_BAR_H],
-      [0, height - CORNER_SIZE],
-      [width - CORNER_SIZE, height - CORNER_SIZE]
-    ];
-    ctx.fillStyle = cornerFill;
-    ctx.strokeStyle = cornerStroke;
-    for (const [cx, cy] of corners) {
-      ctx.fillRect(cx, cy, CORNER_SIZE, CORNER_SIZE);
-      ctx.strokeRect(cx + 0.5, cy + 0.5, CORNER_SIZE - 1, CORNER_SIZE - 1);
-    }
-
-    // Subtle floating desktop window silhouette in background
-    const cardW = Math.min(380, width * 0.52);
-    const cardH = Math.min(210, height * 0.44);
-    const cardX = (width - cardW) / 2;
-    const cardY = (height - cardH) / 2 + 12;
-
-    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.035)' : 'rgba(255, 255, 255, 0.62)';
-    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-    ctx.beginPath();
-    ctx.roundRect(cardX, cardY, cardW, cardH, 14);
-    ctx.fill();
-    ctx.stroke();
-
-    // Window traffic lights
-    const dotsColors = ['#ff5f57', '#febc2e', '#28c840'];
-    dotsColors.forEach((col, i) => {
-      ctx.fillStyle = col;
-      ctx.globalAlpha = isDark ? 0.55 : 0.72;
-      ctx.beginPath();
-      ctx.arc(cardX + 18 + i * 16, cardY + 18, 4.5, 0, Math.PI * 2);
-      ctx.fill();
+  function startDemo() {
+    const strokes = window.JLM_STROKES.map((flat) => {
+      const steps = [];
+      for (let i = 0; i < flat.length; i += 3) steps.push({ dx: flat[i], dy: flat[i + 1], dt: flat[i + 2] / 1000 });
+      return steps;
     });
-    ctx.globalAlpha = 1;
 
-    // Minimal placeholder content bars inside desktop window
-    const barColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)';
-    ctx.fillStyle = barColor;
-    ctx.beginPath();
-    ctx.roundRect(cardX + 20, cardY + 46, cardW * 0.48, 12, 6);
-    ctx.roundRect(cardX + 20, cardY + 72, cardW * 0.76, 9, 4.5);
-    ctx.roundRect(cardX + 20, cardY + 92, cardW * 0.64, 9, 4.5);
-    ctx.roundRect(cardX + 20, cardY + 124, cardW * 0.34, 28, 8);
-    ctx.fill();
+    const START = ["10 s", "30 s", "1 min", "3 min", "5 min", "10 min"];
+    // [Natural label, Standard label, shortest, longest] in seconds
+    const EVERY = [
+      ["∞", "∞", 0.7, 1.8],
+      ["2–5 s", "5 s", 2, 5],
+      ["5–15 s", "15 s", 5, 15],
+      ["15–30 s", "30 s", 15, 30],
+      ["30–60 s", "1 min", 30, 60],
+      ["1–2 min", "2 min", 60, 120],
+      ["2–3 min", "3 min", 120, 180],
+      ["3–5 min", "5 min", 180, 300],
+      ["5–10 min", "10 min", 300, 600],
+    ];
+    const RANGE = { Adaptive: [40, 160], Small: [8, 30], Medium: [60, 220], Full: [250, 700] };
+    const MODES = {
+      natural: {
+        status: "Active • Natural Mode",
+        desc: "<b>Natural mode:</b> Mimics your natural cursor rhythm and pauses.",
+        caption: "Natural replays the way a real hand moves a mouse. It hurries, hesitates and overshoots.",
+      },
+      standard: {
+        status: "Active • Standard movement",
+        desc: "<b>Standard mode:</b> Smooth, predictable cursor movement without learning.",
+        caption: "Standard draws one smooth curve, waits, and draws another. Always the same rhythm.",
+      },
+      silent: {
+        status: "Active • Moving silently",
+        desc: "<b>Silent mode:</b> Keeps your Mac awake without moving the cursor.",
+        caption: "Silent keeps your Mac awake and leaves the cursor alone. Nothing moves, and that's the point.",
+      },
+    };
 
-    // Corner label
-    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.32)' : 'rgba(29, 29, 31, 0.36)';
-    ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('Safe Inset 32 pt · Hot Corners Protected', safeX + 8, safeY + safeH - 8);
-    ctx.restore();
-  };
+    // Browsers treat a closed menu as keyboard focus, so remember what was really used.
+    addEventListener("pointerdown", () => { desktop.dataset.input = "pointer"; }, true);
+    addEventListener("keydown", () => { desktop.dataset.input = "keyboard"; }, true);
 
-  const drawTrail = (now) => {
-    if (trail.length < 2) return;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let i = 1; i < trail.length; i++) {
-      const prev = trail[i - 1];
-      const curr = trail[i];
-      const age = (now - curr.t) / 1450;
-      const alpha = Math.max(0, 1 - age);
-      if (alpha <= 0.01) continue;
+    const popover = $("popover"), statusItem = $("status-item"), power = $("power");
+    const sprite = $("sprite"), canvas = $("trail"), ctx = canvas.getContext("2d");
+    const state = { mode: "natural", on: true, open: true, start: 2, every: 3, range: "Adaptive" };
 
-      ctx.beginPath();
-      ctx.moveTo(prev.x, prev.y);
-      ctx.lineTo(curr.x, curr.y);
-      ctx.lineWidth = 1.5 + alpha * 3.8;
-      if (mode === 'natural') {
-        ctx.strokeStyle = isDark
-          ? `rgba(90, 200, 250, ${alpha * 0.72})`
-          : `rgba(0, 113, 227, ${alpha * 0.65})`;
-      } else {
-        ctx.strokeStyle = isDark
-          ? `rgba(174, 174, 178, ${alpha * 0.55})`
-          : `rgba(110, 110, 115, ${alpha * 0.52})`;
-      }
-      ctx.stroke();
+    // ---- Popover ----
+
+    function fill(id, labels, selected) {
+      $("sel-" + id).replaceChildren(...labels.map((l, i) => new Option(l, i, false, i === selected)));
+      $("val-" + id).textContent = labels[selected];
     }
-    ctx.restore();
-  };
 
-  const drawMacCursor = (x, y, isPaused) => {
-    ctx.save();
-    ctx.translate(x, y);
-
-    // Soft ambient halo
-    const glow = ctx.createRadialGradient(4, 6, 1, 4, 6, 22);
-    if (isPaused) {
-      glow.addColorStop(0, 'rgba(48, 209, 88, 0.36)');
-      glow.addColorStop(1, 'rgba(48, 209, 88, 0)');
-    } else {
-      glow.addColorStop(0, isDark ? 'rgba(41, 151, 255, 0.38)' : 'rgba(0, 113, 227, 0.28)');
-      glow.addColorStop(1, 'rgba(0, 113, 227, 0)');
+    function render() {
+      const mode = MODES[state.mode];
+      const natural = state.mode === "natural";
+      const ranges = Object.keys(RANGE).filter((r) => natural || r !== "Adaptive");
+      popover.dataset.mode = state.mode;
+      popover.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
+      $("mode-desc").innerHTML = mode.desc;
+      $("demo-caption").textContent = state.on ? mode.caption : "Switched off. The cursor stays put until you turn it back on.";
+      fill("start", START, state.start);
+      fill("every", EVERY.map((e) => e[natural ? 0 : 1]), state.every);
+      fill("range", ranges, ranges.indexOf(state.range));
+      $("sel-range").disabled = state.mode === "silent";
+      $("row-range").classList.toggle("is-disabled", state.mode === "silent");
+      power.checked = state.on;
+      desktop.classList.toggle("is-on", state.on);
+      setStatus();
     }
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(4, 6, 22, 0, Math.PI * 2);
-    ctx.fill();
 
-    // Crisp macOS arrow pointer
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 2;
+    let armedTimer = 0;
+    function setStatus(armed = false) {
+      clearTimeout(armedTimer);
+      $("status-text").textContent = !state.on ? "Inactive" : armed ? `Armed • Starts in ${START[state.start]}` : MODES[state.mode].status;
+      $("status-dot").className = state.on ? "" : "is-off";
+      if (armed) armedTimer = setTimeout(setStatus, 1400);
+    }
 
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 19);
-    ctx.lineTo(4.6, 14.8);
-    ctx.lineTo(8.1, 21.8);
-    ctx.lineTo(10.8, 20.4);
-    ctx.lineTo(7.4, 13.6);
-    ctx.lineTo(13.4, 13.4);
-    ctx.closePath();
+    popover.querySelectorAll("[data-mode]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const previous = state.mode;
+        state.mode = b.dataset.mode;
+        if (state.mode === "standard" && state.range === "Adaptive") state.range = "Medium";
+        if (state.mode === "natural" && previous !== "natural") state.range = "Adaptive";
+        render();
+        restart(0.35);
+      })
+    );
+    power.addEventListener("change", () => {
+      state.on = power.checked;
+      render();
+      if (state.on) setStatus(true);
+      restart(1.4);
+    });
+    $("sel-start").addEventListener("change", (e) => { state.start = +e.target.value; render(); });
+    $("sel-every").addEventListener("change", (e) => { state.every = +e.target.value; render(); restart(0.4); });
+    $("sel-range").addEventListener("change", (e) => { state.range = e.target.selectedOptions[0].text; render(); restart(0.4); });
+    function setOpen(open) {
+      state.open = open;
+      popover.hidden = !open;
+      statusItem.setAttribute("aria-expanded", open);
+      measure();
+    }
+    statusItem.addEventListener("click", () => setOpen(!state.open));
+    // Quit would leave nothing to click, so here it only switches off and closes.
+    $("quit").addEventListener("click", () => {
+      state.on = false;
+      render();
+      restart(1);
+      setOpen(false);
+      statusItem.focus({ preventScroll: true });
+    });
 
-    ctx.fillStyle = '#111113';
-    ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
+    // The hint has done its job once the visitor uses any of the controls.
+    const tried = () => popover.classList.add("is-tried");
+    popover.addEventListener("click", tried, { once: true });
+    popover.addEventListener("change", tried, { once: true });
 
-    ctx.restore();
-  };
+    // ---- Movement ----
 
-  const render = (now) => {
-    ctx.clearRect(0, 0, width, height);
-    drawSafeZones();
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+    let size = { w: 0, h: 0 }, frame = null, cursor = null;
+    let path = null, elapsed = 0, wait = 0.8, burst = 0, trail = [];
 
-    const isTakeover = now < takeoverUntil;
-    updateStatusLabel(now);
+    // The part of the desktop the cursor may use: clear of the edges, the Dock and the open popover.
+    function measure() {
+      const box = desktop.getBoundingClientRect();
+      size = { w: box.width, h: box.height };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = size.w * dpr;
+      canvas.height = size.h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (!isTakeover) {
-      if (!stroke && now >= pauseUntil) {
-        planNextStroke(now);
+      const icon = statusItem.getBoundingClientRect();
+      const pop = popover.getBoundingClientRect();
+      const scale = popover.offsetWidth ? pop.width / popover.offsetWidth : 1;
+      frame = { x0: 32, y0: 56, x1: size.w - 40, y1: size.h - 92 };
+      if (state.open) {
+        popover.style.setProperty("--arrow", (icon.left + icon.width / 2 - pop.left) / scale + "px");
+        if (size.w < 784) frame.y0 = pop.bottom - box.top + 20;
+        else frame.x1 = pop.left - box.left - 32;
       }
+      if (!cursor) cursor = { x: frame.x0 + (frame.x1 - frame.x0) * 0.72, y: frame.y0 + (frame.y1 - frame.y0) * 0.6 };
+      place();
+    }
 
-      if (stroke) {
-        const rawT = (now - stroke.startTime) / stroke.duration;
-        if (rawT >= 1) {
-          cursor.x = stroke.p3.x;
-          cursor.y = stroke.p3.y;
-          trail.push({ x: cursor.x, y: cursor.y, t: now });
-          stroke = null;
-          pauseUntil = now + (mode === 'natural'
-            ? (multiStrokePending ? 150 + Math.random() * 140 : 620 + Math.random() * 680)
-            : 820);
-        } else {
-          const u = stroke.type === 'natural' ? easeHumanBell(rawT) : rawT;
-          const pt = stroke.type === 'natural'
-            ? cubicPoint(stroke.p0, stroke.p1, stroke.p2, stroke.p3, u)
-            : {
-                x: stroke.p0.x + (stroke.p3.x - stroke.p0.x) * u,
-                y: stroke.p0.y + (stroke.p3.y - stroke.p0.y) * u
-              };
-          cursor.x = pt.x;
-          cursor.y = pt.y;
-          trail.push({ x: cursor.x, y: cursor.y, t: now });
+    const inside = (p) => p.x >= frame.x0 && p.x <= frame.x1 && p.y >= frame.y0 && p.y <= frame.y1;
+    const heading = (p) => Math.atan2((frame.y0 + frame.y1) / 2 - p.y, (frame.x0 + frame.x1) / 2 - p.x);
+
+    function transform(steps, scale, angle) {
+      const c = Math.cos(angle) * scale, s = Math.sin(angle) * scale;
+      let { x, y } = cursor, t = 0;
+      return steps.map((k) => {
+        x += k.dx * c - k.dy * s;
+        y += k.dx * s + k.dy * c;
+        t += k.dt;
+        return { x, y, t };
+      });
+    }
+
+    function naturalPath() {
+      const steps = pick(strokes);
+      const length = steps.reduce((sum, k) => sum + Math.hypot(k.dx, k.dy), 0);
+      const net = steps.reduce((a, k) => ({ x: a.x + k.dx, y: a.y + k.dy }), { x: 0, y: 0 });
+      const scale = state.range === "Adaptive" ? rnd(0.85, 1.15) : rnd(...RANGE[state.range]) / length;
+      const base = rnd(-0.35, 0.35);
+      const inward = heading(cursor) - Math.atan2(net.y, net.x);
+      const angles = [base, base + Math.PI, base + Math.PI / 2, base - Math.PI / 2, inward];
+      const jittered = steps.map((k) => ({ ...k, dt: k.dt * rnd(0.9, 1.1) }));
+      for (let shrink = 1; shrink > 0.1; shrink -= 0.15) {
+        for (const angle of angles) {
+          const points = transform(jittered, scale * shrink, angle);
+          if (points.every(inside)) return points;
         }
       }
+      return standardPath();
     }
 
-    while (trail.length > MAX_TRAIL || (trail.length > 0 && now - trail[0].t > 1500)) {
-      trail.shift();
-    }
-
-    drawTrail(now);
-    drawMacCursor(cursor.x, cursor.y, isTakeover);
-
-    requestAnimationFrame(render);
-  };
-
-  // Mode switcher inside demo
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      mode = btn.getAttribute('data-demo-mode') || 'natural';
-      modeBtns.forEach((b) => {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    function standardPath() {
+      const start = { ...cursor };
+      const distance = rnd(...RANGE[state.range === "Adaptive" ? "Medium" : state.range]);
+      let angle = rnd(0, 2 * Math.PI);
+      const at = (a, d) => ({ x: start.x + Math.cos(a) * d, y: start.y + Math.sin(a) * d });
+      if (!inside(at(angle, distance))) angle = heading(start) + rnd(-0.7, 0.7);
+      const raw = at(angle, distance);
+      const end = {
+        x: Math.min(frame.x1, Math.max(frame.x0, raw.x)),
+        y: Math.min(frame.y1, Math.max(frame.y0, raw.y)),
+      };
+      const dx = end.x - start.x, dy = end.y - start.y, length = Math.hypot(dx, dy);
+      const bend = rnd(0.12, 0.3) * pick([-1, 1]);
+      const mid = { x: (start.x + end.x) / 2 - dy * bend, y: (start.y + end.y) / 2 + dx * bend };
+      const duration = Math.max(0.18, Math.min(1.1, 0.2 + length / 450));
+      const count = 48;
+      return Array.from({ length: count }, (_, i) => {
+        const l = (i + 1) / count, t = l * l * (3 - 2 * l), u = 1 - t;
+        return {
+          x: u * u * start.x + 2 * u * t * mid.x + t * t * end.x,
+          y: u * u * start.y + 2 * u * t * mid.y + t * t * end.y,
+          t: l * duration,
+        };
       });
-      stroke = null;
-      multiStrokePending = false;
-      trail.length = 0;
-      pauseUntil = performance.now() + 140;
-    });
-  });
+    }
 
-  // Real 2 pt Instant Human Takeover interaction
-  canvas.addEventListener('pointermove', (e) => {
-    const pt = { x: e.clientX, y: e.clientY };
-    if (lastPointer) {
-      const dist = Math.hypot(pt.x - lastPointer.x, pt.y - lastPointer.y);
-      if (dist >= 2) {
-        takeoverUntil = performance.now() + 1800;
-        stroke = null;
+    // Real waits run up to ten minutes; keep their order but fit them into a few seconds.
+    const shorten = (seconds) => 0.35 + 0.8 * Math.log10(1 + seconds);
+
+    function nextWait() {
+      const [, , lo, hi] = EVERY[state.every];
+      if (state.mode !== "natural") return shorten(hi);
+      if ($("multi").checked && burst < 2 && Math.random() < 0.35) {
+        burst++;
+        return rnd(0.3, 0.7);
+      }
+      burst = 0;
+      return shorten(rnd(lo, hi)) * rnd(0.6, 1.3);
+    }
+
+    function restart(delay) {
+      path = null;
+      trail = [];
+      burst = 0;
+      wait = delay;
+    }
+
+    function place() {
+      sprite.style.transform = `translate(${cursor.x}px, ${cursor.y}px)`;
+    }
+
+    function advance(dt) {
+      if (!state.on || state.mode === "silent") return;
+      if (!path) {
+        wait -= dt;
+        if (wait > 0) return;
+        path = [{ ...cursor, t: 0 }, ...(state.mode === "natural" && inside(cursor) ? naturalPath() : standardPath())];
+        elapsed = 0;
+        return;
+      }
+      elapsed += dt;
+      const i = path.findIndex((p) => p.t >= elapsed);
+      if (i === -1) {
+        const end = path[path.length - 1];
+        cursor = { x: end.x, y: end.y };
+        path = null;
+        wait = nextWait();
+      } else if (i > 0) {
+        const a = path[i - 1], b = path[i], k = (elapsed - a.t) / (b.t - a.t || 1);
+        cursor = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      }
+      trail.push({ ...cursor, at: now });
+      place();
+    }
+
+    let trailColor = "";
+    const readColor = () => { trailColor = getComputedStyle(desktop).getPropertyValue("--trail"); };
+    document.addEventListener("themechange", readColor);
+    readColor();
+
+    const LIFE = 2600;
+    function drawTrail() {
+      ctx.clearRect(0, 0, size.w, size.h);
+      trail = trail.filter((p) => now - p.at < LIFE);
+      ctx.lineCap = "butt";
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i];
+        const life = 1 - (now - b.at) / LIFE;
+        ctx.strokeStyle = `rgba(${trailColor},${(life * 0.9).toFixed(3)})`;
+        ctx.lineWidth = 1 + 2.5 * life;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
       }
     }
-    lastPointer = pt;
-  }, { passive: true });
 
-  canvas.addEventListener('pointerleave', () => {
-    lastPointer = null;
-  });
+    let now = 0, visible = true, frameId = 0;
+    function tick(time) {
+      const dt = Math.min(0.05, (time - now) / 1000);
+      now = time;
+      advance(dt);
+      drawTrail();
+      frameId = visible && !document.hidden ? requestAnimationFrame(tick) : 0;
+    }
+    const wake = () => {
+      if (!frameId && visible && !document.hidden) frameId = requestAnimationFrame(tick);
+    };
 
-  window.addEventListener('resize', resize);
-  resize();
-  requestAnimationFrame(render);
+    // ---- Start ----
+
+    const today = () => {
+      const d = new Date();
+      const part = (o) => d.toLocaleDateString("en-GB", o);
+      $("clock").textContent = `${part({ weekday: "short" })} ${d.getDate()} ${part({ month: "short" })}  ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      $("dock-month").textContent = part({ month: "short" }).toUpperCase();
+      $("dock-day").textContent = d.getDate();
+    };
+    today();
+    setInterval(today, 20000);
+
+    // Reduced motion: start switched off, the visitor can still turn it on.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) state.on = false;
+    $("learned").textContent = `Learned ${strokes.length} gesture profiles`;
+    render();
+    measure();
+    new ResizeObserver(measure).observe(desktop);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(desktop);
+    document.addEventListener("visibilitychange", wake);
+    wake();
+  }
 })();
