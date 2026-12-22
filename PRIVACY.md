@@ -1,6 +1,6 @@
 # Privacy Policy — Jiggle Like Me
 
-**Effective Date:** December 21, 2026  
+**Effective Date:** December 22, 2026  
 **Developer:** Zdenek Neuman  
 **Contact:** [jigglelikeme@proton.me](mailto:jigglelikeme@proton.me)
 
@@ -16,26 +16,26 @@
 
 ## 2. How Natural Mode Handles Motion Data (100% Local)
 
-When **Natural Mode** is enabled, Jiggle Like Me passively observes brief cursor gestures solely to synthesize organic, human-like movement:
+When **Natural Mode** is selected and the app has the Accessibility permission, Jiggle Like Me learns from how you move the cursor, solely to create organic, human-like movement. It also learns while jiggling is switched off, but not while the screen is locked.
 
-- **What is stored locally:** Only relative displacement and timing deltas `(dx, dy, dt)` for the most recent 20–100 strokes (configurable, default 40) and relative inter-stroke pause durations, stored locally inside the app's sandboxed Application Support container (`motion_profile.json`) and standard `UserDefaults` preferences.
-- **What is NEVER recorded or inspected:**
-  - Absolute screen coordinates
-  - Mouse click locations or targets
-  - Keystrokes, typed characters, or clipboard contents
-  - Window titles, active applications, or screen pixels
+- **Stored on your Mac:** Relative movement and timing `(dx, dy, dt)` for your most recent 20–100 strokes (configurable, default 40) and the lengths of up to 80 pauses between them, in one file inside the app's sandbox container (`motion_profile.json`). Your app settings are stored separately in standard `UserDefaults` preferences.
+- **Used only in the moment:** The current cursor position, to work out the relative movement, keep the cursor on the screen, and notice when you move it yourself. Positions are never saved.
+- **Never stored:** Cursor positions on the screen, clicks, keystrokes, or typed text.
+- **Never read:** Which keys you press, what you type, what you click on, clipboard contents, window titles, the names of your apps, or anything shown on your screen.
 - **Instant Deletion:** Clicking **Reset** inside the app's Natural Mode panel immediately deletes all learned strokes from both memory and disk. Uninstalling the app removes the application; deleting its sandbox container (`~/Library/Containers/com.jigglelikeme.app`) removes all local preferences and learned profiles.
 
-## 3. Why Accessibility Permission Is Required
+## 3. Keyboard, Clicks, and the Accessibility Permission
 
-macOS requires **Accessibility** permission (`System Settings → Privacy & Security → Accessibility`) for any app that posts synthetic pointer events (`CGEvent`) or observes global pointer movement to immediately yield when you touch your mouse or trackpad.
+macOS requires the **Accessibility** permission (**System Settings → Privacy & Security → Accessibility**) for an app that moves the cursor or is told about key presses in other apps. Jiggle Like Me uses it for two things only: to move the cursor (and tap `Control`, if you turn on Key Press), and to notice that you are back so it never fights your cursor.
 
-- Jiggle Like Me uses this permission **exclusively** to synthesize cursor movement / silent `Control` modifier taps and to detect physical user activity so it immediately aborts and hands control back to you.
-- To detect typing without inspecting what you type, Jiggle Like Me queries only macOS's anonymous elapsed idle-time counter (`CGEventSourceSecondsSinceLastEventType`) — it never installs a keylogger or reads key codes.
+- **Key presses, clicks, and scrolling:** So that the cursor stays still while you type, macOS notifies the app when a key is pressed, a mouse button is clicked, or something is scrolled in any app. Jiggle Like Me uses only the fact that it happened and when. It does not read which key it was, what you typed, or where you clicked, and it does not store or send these events.
+- **Idle time:** The app also asks macOS how long ago the last key press, click, drag, or scroll happened (`CGEventSourceSecondsSinceLastEventType`). The answer is only a number of seconds.
+- **When it listens:** While jiggling is switched on or Natural Mode is selected with the permission granted. It stops listening while the screen is locked.
+- **Other system states:** To know when to pause, the app checks the battery level, whether the screen is locked, and whether another app is keeping the display on. It does not look up which app that is, and none of this is stored.
 
 ## 4. Website Privacy (`jigglelikeme.github.io`)
 
-The official website (`https://jigglelikeme.github.io/`) is a static page hosted on GitHub Pages. It uses **no cookies**, **no analytics scripts**, **no advertising trackers**, and **no third-party font or JavaScript CDNs**. Standard HTTP access logs are handled by GitHub Pages under [GitHub's Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The official website (`https://jigglelikeme.github.io/`) is a static page hosted on GitHub Pages. It uses **no cookies**, **no analytics scripts**, **no ads**, and **no third-party font or JavaScript CDNs**. If you switch between the light and dark theme, your browser remembers that choice on your device. Standard HTTP access logs are handled by GitHub Pages under [GitHub's Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## 5. Changes to This Policy
 
