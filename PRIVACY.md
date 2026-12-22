@@ -16,7 +16,7 @@
 
 ## 2. How Natural Mode Handles Motion Data (100% Local)
 
-When **Natural Mode** is selected and the app has the Accessibility permission, Jiggle Like Me learns from how you move the cursor, solely to create organic, human-like movement. It also learns while jiggling is switched off, but not while the screen is locked.
+When **Natural Mode** is selected and jiggling is switched on, Jiggle Like Me learns from how you move the cursor, solely to create organic, human-like movement. It learns nothing while jiggling is switched off, in the other modes, or while the screen is locked.
 
 - **Stored on your Mac:** Relative movement and timing `(dx, dy, dt)` for your most recent 20–100 strokes (configurable, default 40) and the lengths of up to 80 pauses between them, in one file inside the app's sandbox container (`motion_profile.json`). Your app settings are stored separately in standard `UserDefaults` preferences.
 - **Used only in the moment:** The current cursor position, to work out the relative movement, keep the cursor on the screen, and notice when you move it yourself. Positions are never saved.
@@ -30,7 +30,7 @@ macOS requires the **Accessibility** permission (**System Settings → Privacy &
 
 - **Key presses, clicks, and scrolling:** So that the cursor stays still while you type, macOS notifies the app when a key is pressed, a mouse button is clicked, or something is scrolled in any app. Jiggle Like Me uses only the fact that it happened and when. It does not read which key it was, what you typed, or where you clicked, and it does not store or send these events.
 - **Idle time:** The app also asks macOS how long ago the last key press, click, drag, or scroll happened (`CGEventSourceSecondsSinceLastEventType`). The answer is only a number of seconds.
-- **When it listens:** While jiggling is switched on or Natural Mode is selected with the permission granted. It stops listening while the screen is locked.
+- **When it listens:** Only while jiggling is switched on. It stops listening when you switch it off and while the screen is locked. The one exception is the app's own open panel, which notices a click outside it so that it can close.
 - **Other system states:** To know when to pause, the app checks the battery level, whether the screen is locked, and whether another app is keeping the display on. It does not look up which app that is, and none of this is stored.
 
 ## 4. Website Privacy (`jigglelikeme.github.io`)
