@@ -165,13 +165,6 @@ img {
   text-decoration: none;
 }
 
-.brand-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  filter: drop-shadow(0 2px 6px rgba(0, 113, 227, 0.25));
-}
-
 .nav-links {
   display: flex;
   align-items: center;
@@ -239,8 +232,15 @@ img {
    ========================================================================== */
 
 .hero {
-  padding: 60px 0 40px;
+  padding: 28px 0 40px;
   text-align: center;
+}
+
+/* The image has transparent edges, so it looks smaller than its box */
+.hero-icon {
+  display: block;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 14px 30px rgba(0, 113, 227, 0.32));
 }
 
 .hero-title {
@@ -1334,7 +1334,8 @@ img {
 
 @media (max-width: 807px) {
   .nav-links { display: none; }
-  .hero { padding: 44px 0 30px; }
+  .hero { padding: 22px 0 30px; }
+  .hero-icon { width: 120px; height: 120px; }
   .demo { padding: 0 12px 12px; }
   .section { padding: 64px 0; }
   .card-grid--3, .points, .steps { grid-template-columns: 1fr; }
