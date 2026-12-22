@@ -12,7 +12,7 @@ body:
     attributes:
       label: App Version
       description: Found in Finder Get Info or the downloaded .dmg filename.
-      placeholder: "e.g., 1.0.1"
+      placeholder: "e.g., 1.0.2"
     validations:
       required: true
   - type: input
