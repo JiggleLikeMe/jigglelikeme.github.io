@@ -35,7 +35,11 @@
   --glow-core: #ffffff;
   --glow-edge: #fafbfc;
   --glow-base: #e8e9ed;
-  --hero-glow: radial-gradient(ellipse 52% 46% at 50% 44%, #fff 28%, rgba(255, 255, 255, 0.55) 62%, rgba(255, 255, 255, 0));
+  /* 0px down is the top edge of the demo desktop, see .demo::before */
+  --glow-x: 50%;
+  --glow-y: 0px;
+  --glow-size: 1;
+  --hero-glow: radial-gradient(ellipse calc(52% * var(--glow-size)) calc(520px * var(--glow-size)) at var(--glow-x) calc(900px + var(--glow-y)), #fff 28%, rgba(255, 255, 255, 0.55) 62%, rgba(255, 255, 255, 0));
   --text-on-glow: #626267;
 
   --stage-bg-light: linear-gradient(145deg, #e8f1fb 0%, #f2f4f8 52%, #e6edf8 100%);
@@ -56,7 +60,7 @@
   --glow-core: #164a9e;
   --glow-edge: #0a1a3b;
   --glow-base: #0d0d10;
-  --hero-glow: radial-gradient(ellipse 66% 50% at 50% 50%, var(--glow-core), var(--glow-edge) 58%, transparent);
+  --hero-glow: radial-gradient(ellipse 66% 620px at 50% 1020px, var(--glow-core), var(--glow-edge) 58%, transparent);
   --text-on-glow: #b9bfcd;
   --bg: #000000;
   --bg-alt: #0d0d10;
@@ -307,8 +311,8 @@ img {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -500px 0 auto;
-  height: 1240px;
+  inset: -900px 0 auto;
+  height: 1640px;
   background: var(--hero-glow);
   opacity: 0;
   transition: opacity 0.9s ease;
@@ -349,7 +353,8 @@ img {
   line-height: 1.35;
   user-select: none;
   -webkit-user-select: none;
-  box-shadow: 0 40px 90px -20px rgba(15, 50, 110, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.12);
+  /* Kept fully below the top edge, so it doesn't gray the white glow there */
+  box-shadow: 0 75px 90px -30px rgba(15, 50, 110, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
 .wallpaper,
