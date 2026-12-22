@@ -1,0 +1,69 @@
+# Points the website at a new release as soon as it is published.
+# Upload both the .dmg and SHA256SUMS.txt before publishing the release.
+# To re-run by hand: Actions > Update website > Run workflow.
+name: Update website
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version, e.g. 1.0.1
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Update version, links, SHA-256 and size
+        run: |
+          # Fresh downloads can return 404 for a moment after publishing.
+          for attempt in 1 2 3 4 5; do
+            scripts/update_release.sh "$VERSION" && exit 0
+            sleep 30
+          done
+          exit 1
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "Website already points at $VERSION"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Point the website at v${VERSION#v}"
+          git push origin main
+
+      # Pushes made with GITHUB_TOKEN do not start a Pages build on their own.
+      - name: Publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      - name: Check the live site
+        run: |
+          link="releases/download/v${VERSION#v}/JiggleLikeMe-${VERSION#v}.dmg"
+          for attempt in $(seq 1 30); do
+            page="$(curl -fsSL "https://jigglelikeme.github.io/?t=$(date +%s)" || true)"
+            if [[ "$page" == *"$link"* ]]; then
+              echo "Live site offers v${VERSION#v}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live site does not offer v${VERSION#v} yet"
+          exit 1

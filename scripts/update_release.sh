@@ -7,7 +7,8 @@
 # at the previous release for a minute or more after publishing.
 #
 # Downloads the public .dmg and hashes it, so it fails if the release is not
-# out yet or does not match its SHA256SUMS.txt. Only edits files; review with
+# out yet or does not match its SHA256SUMS.txt. Only edits files. Runs from
+# .github/workflows/update-website.yml on every release; when run by hand, review with
 # `git diff`, then commit and push.
 set -euo pipefail
 
@@ -32,7 +33,7 @@ done
 
 SHA="$(shasum -a 256 "$TMP/$DMG" | cut -d' ' -f1)"
 grep -qF "$SHA  $DMG" "$TMP/SHA256SUMS.txt" || die "$DMG does not match SHA256SUMS.txt"
-SIZE="$(stat -f %z "$TMP/$DMG" | awk '{ printf "%.1f", $1 / 1048576 }')"
+SIZE="$(wc -c < "$TMP/$DMG" | awk '{ printf "%.1f", $1 / 1048576 }')"
 
 VERSION="$VERSION" SHA="$SHA" SIZE="$SIZE" perl -pi -e '
   my $n = qr/\d+\.\d+\.\d+/;
