@@ -648,16 +648,12 @@ img {
 
 .pop-status i.is-off { background: var(--pop-dim); opacity: 0.6; }
 
-.pop-switch,
-.pop-check {
+.pop-switch {
   appearance: none;
   -webkit-appearance: none;
   margin: 0;
   flex-shrink: 0;
   cursor: pointer;
-}
-
-.pop-switch {
   position: relative;
   width: 44px;
   height: 20px;
@@ -834,17 +830,21 @@ img {
 .pop-row.is-disabled { opacity: 0.45; }
 .desktop:not([data-input="pointer"]) .pop-row:has(select:focus-visible) { outline: 2px solid var(--pop-blue); outline-offset: -3px; border-radius: 9px; }
 
-.pop-check {
+/* Row switches are one size smaller, so the main one in the header stands out */
+.pop-switch--row {
   margin-left: auto;
-  width: 16px;
+  width: 36px;
   height: 16px;
-  border-radius: 4.5px;
-  background: rgba(125, 125, 132, 0.24);
+  border-radius: 8px;
 }
 
-.pop-check:checked {
-  background: var(--pop-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.300 8.600 2.500 2.700 5-6.600'/%3E%3C/svg%3E") center / contain;
+.pop-switch--row::before {
+  width: 22px;
+  height: 12px;
+  border-radius: 6px;
 }
+
+.pop-switch--row:checked::before { transform: translateX(10px); }
 
 .pop-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
