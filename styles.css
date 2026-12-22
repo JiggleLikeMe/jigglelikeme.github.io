@@ -32,6 +32,10 @@
   --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.08);
   --shadow-popover: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 14px rgba(0, 0, 0, 0.08);
 
+  --glow-core: #b5d6fc;
+  --glow-edge: #e3effd;
+  --text-on-glow: #565963;
+
   --stage-bg-light: linear-gradient(145deg, #e8f1fb 0%, #f2f4f8 52%, #e6edf8 100%);
   --stage-bg-dark: linear-gradient(145deg, #0b1629 0%, #111319 52%, #0d1b33 100%);
 
@@ -47,6 +51,9 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --glow-core: #164a9e;
+  --glow-edge: #0a1a3b;
+  --text-on-glow: #b9bfcd;
   --bg: #000000;
   --bg-alt: #0d0d10;
   --surface: #151518;
@@ -286,8 +293,26 @@ img {
    ========================================================================== */
 
 .demo {
+  position: relative;
+  z-index: 0;
   padding: 0 24px 24px;
 }
+
+/* The awake screen lights up the page around it. Switch the app off in the demo and the light goes out. */
+.demo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -500px 0 auto;
+  height: 1240px;
+  background: radial-gradient(ellipse 66% 50% at 50% 50%, var(--glow-core), var(--glow-edge) 58%, transparent);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.demo:has(.desktop.is-on)::before { opacity: 1; }
+.hero { position: relative; z-index: 1; }
 
 .desktop {
   --ui: 1.12;
@@ -1033,6 +1058,9 @@ img {
 }
 
 .download-icon { margin: 0 auto 20px; }
+#download { background: radial-gradient(ellipse 75% 95% at 50% 105%, var(--glow-core), var(--glow-edge) 58%, var(--bg-alt)); }
+:is(.hero-subtitle, .hero-note),
+#download :is(.section-lead, .download-meta, .verify summary) { color: var(--text-on-glow); }
 #download .btn-primary { margin: 28px 0 14px; }
 .download-meta { margin: 0; font-size: 14px; color: var(--text-secondary); }
 
@@ -1358,5 +1386,5 @@ img {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .try-hint, .popover [data-mode="standard"] { animation: none !important; }
-  .drawer, .pop-switch, .pop-switch::before { transition: none; }
+  .drawer, .pop-switch, .pop-switch::before, .demo::before { transition: none; }
 }
