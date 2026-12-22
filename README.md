@@ -4,7 +4,7 @@
 
 A minimal, native macOS menu bar utility that prevents idle lock and away status using **natural, human-like mouse movement** modeled locally on your own cursor rhythm — with smart auto-pause, zero telemetry, and a 1.2 MB Universal binary.
 
-[![Download for macOS](https://img.shields.io/badge/Download-v1.0.0%20Universal%20.dmg-0071E3?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/latest)
+[![Download for macOS](https://img.shields.io/badge/Download-v1.0.1%20Universal%20.dmg-0071E3?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/latest)
 [![Website](https://img.shields.io/badge/Website-jigglelikeme.github.io-1d1d1f?style=for-the-badge)](https://jigglelikeme.github.io/)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20(Apple%20Silicon%20%26%20Intel)-34C759?style=for-the-badge)](https://jigglelikeme.github.io/#download)
 
@@ -42,15 +42,15 @@ Read the full [Privacy Policy](PRIVACY.md) and [Freeware EULA](LICENSE).
 
 Download the latest notarized Universal `.dmg` from **[GitHub Releases](https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/latest)** or **[jigglelikeme.github.io](https://jigglelikeme.github.io/)**.
 
-To verify the integrity of `JiggleLikeMe-1.0.0.dmg` after download:
+To verify the integrity of `JiggleLikeMe-1.0.1.dmg` after download:
 
 ```bash
-shasum -a 256 JiggleLikeMe-1.0.0.dmg
+shasum -a 256 JiggleLikeMe-1.0.1.dmg
 ```
 
-Expected SHA-256 (`v1.0.0`):
+Expected SHA-256 (`v1.0.1`):
 ```text
-a7ace8199614645ccf16d058e586e6dda8e376ec0694abffb55745b2682f31ca  JiggleLikeMe-1.0.0.dmg
+817e9aff27b3a2194ee87df3d4c4fa91b145ad9ca31ff9a9a6b0928854c0baa8  JiggleLikeMe-1.0.1.dmg
 ```
 
 ## Requirements & Support
