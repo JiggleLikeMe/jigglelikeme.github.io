@@ -1,0 +1,27 @@
+<?xml version="1.0" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Jiggle Like Me</title>
+        <sparkle:bundleIdentifier>com.jigglelikeme.app</sparkle:bundleIdentifier>
+        <item>
+            <title>1.0.5</title>
+            <pubDate>Mon, 28 Dec 2026 23:02:43 +0100</pubDate>
+            <link>https://jigglelikeme.github.io/</link>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>1.0.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[### New
+- **Updates find you.** Jiggle Like Me now looks for a new version once a day and tells you in its menu. Nothing is installed until you say so. You can turn this off in Settings.
+- **About section in Settings** with the version, the author, and links to the website and GitHub.
+
+### Fixed
+- If jiggling was on when you quit or restarted your Mac, it now turns itself back on.
+]]></description>
+            <enclosure url="https://github.com/JiggleLikeMe/jigglelikeme.github.io/releases/download/v1.0.5/JiggleLikeMe-1.0.5.dmg" length="2528409" type="application/octet-stream" sparkle:edSignature="MwXq8fwIuYQXU/cAwIljZcZN9kbhNP/PxfcYVV3+EZ99nfUaNWcF1hJBhbQIr2l5D0k4v53NIi8LX7IAqZtHDQ=="></enclosure>
+        </item>
+    </channel>
+</rss><!-- sparkle-signatures:
+edSignature: cGspJq2BULJxfYC3Lohx1rW13D38D0w/YELRE1QtH7j3VVLRHcvjg0CAZxbDfbh+zbAz/VcApa4irqXVUCnkBg==
+length: 1670
+-->
