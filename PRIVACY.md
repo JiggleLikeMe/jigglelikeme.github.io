@@ -6,12 +6,16 @@
 
 ## The Short Version
 
-**Jiggle Like Me collects zero personal data, sends zero network requests, and runs 100% offline inside the macOS App Sandbox.**
+**Jiggle Like Me does not collect any personal data. What it learns about your movement stays on your Mac. It goes online only to look for and download new versions, and you can switch the daily check off.**
 
-## 1. Zero Network Access & Zero Telemetry
+## 1. When the App Goes Online
 
-- **No Internet Entitlements:** Jiggle Like Me is built with macOS App Sandbox (`com.apple.security.app-sandbox = true`) and contains **no** `com.apple.security.network.client` or `com.apple.security.network.server` entitlements. macOS itself prevents the application from making or receiving network connections.
-- **No Analytics or Crash Reporting:** The app includes zero analytics SDKs, zero tracking pixels, zero advertising frameworks, and zero remote crash-reporting services.
+Jiggle Like Me connects to the internet for one purpose only: updates.
+
+- **Checking for a new version:** Once a day, and when you click **Check Now**, the app downloads a small list of versions from the official website (`jigglelikeme.github.io`). If you choose to install an update, the app downloads it from GitHub.
+- **What is sent:** Only what any download needs. GitHub, which hosts the website and the downloads, sees your IP address, your language, and the name and version of the app. The app adds no identifier, nothing about how you use it or your Mac, and nothing it has learned from your movement. GitHub handles this data under [GitHub's Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Your choice:** You can switch the daily check off in **Settings → About → Check for Updates**. The app then goes online only when you click **Check Now** or install an update. Nothing is ever installed without your approval.
+- **No Analytics or Crash Reporting:** The app includes no analytics, no tracking, no ads, and no remote crash reporting.
 - **No Accounts or Identifiers:** No registration, sign-in, license server, or device fingerprinting is used.
 
 ## 2. How Natural Mode Handles Motion Data (100% Local)

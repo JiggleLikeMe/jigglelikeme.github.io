@@ -1,5 +1,6 @@
 #!/bin/bash
-# Point the website at a published release: version, links, SHA-256, .dmg size.
+# Point the website at a published release: version, links, SHA-256, .dmg size,
+# and appcast.xml, the update feed that installed apps read.
 #
 #   scripts/update_release.sh 1.0.1
 #
@@ -27,13 +28,21 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 DMG="JiggleLikeMe-$VERSION.dmg"
 
-for f in "$DMG" SHA256SUMS.txt; do
+for f in "$DMG" SHA256SUMS.txt appcast.xml; do
   curl -fsSL -o "$TMP/$f" "$RELEASES/download/v$VERSION/$f" || die "v$VERSION is not public yet, or GitHub still caches the 404; retry in a minute ($f)"
 done
 
 SHA="$(shasum -a 256 "$TMP/$DMG" | cut -d' ' -f1)"
 grep -qF "$SHA  $DMG" "$TMP/SHA256SUMS.txt" || die "$DMG does not match SHA256SUMS.txt"
 SIZE="$(wc -c < "$TMP/$DMG" | awk '{ printf "%.1f", $1 / 1048576 }')"
+
+# The feed is signed as a whole, so it is copied as it is, never edited.
+FEED="$TMP/appcast.xml"
+grep -qF "<sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>" "$FEED" || die "appcast.xml does not offer $VERSION"
+grep -qF "url=\"$RELEASES/download/v$VERSION/$DMG\"" "$FEED" || die "appcast.xml: wrong download link"
+grep -qF "length=\"$(wc -c < "$TMP/$DMG" | tr -d ' ')\"" "$FEED" || die "appcast.xml was made for a different $DMG"
+grep -qF "sparkle-signatures:" "$FEED" || die "appcast.xml is not signed"
+cp "$FEED" appcast.xml
 
 VERSION="$VERSION" SHA="$SHA" SIZE="$SIZE" perl -pi -e '
   my $n = qr/\d+\.\d+\.\d+/;

@@ -8,7 +8,7 @@ A minimal, native macOS menu bar utility that prevents idle lock and away status
 [![Website](https://img.shields.io/badge/Website-jigglelikeme.github.io-1d1d1f?style=for-the-badge)](https://jigglelikeme.github.io/)
 [![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B%20(Apple%20Silicon%20%26%20Intel)-34C759?style=for-the-badge)](https://jigglelikeme.github.io/#download)
 
-> **100% Freeware (Closed-Source Binary)** — Free for personal and commercial use. No ads, no subscriptions, no accounts, no telemetry, and zero network entitlements.
+> **100% Freeware (Closed-Source Binary)** — Free for personal and commercial use. No ads, no subscriptions, no accounts, and no telemetry.
 
 ---
 
@@ -33,7 +33,7 @@ A minimal, native macOS menu bar utility that prevents idle lock and away status
 
 - **Apple Notarized & Hardened Runtime** — Signed with Developer ID (`DD2Z23KN96`) and notarized by Apple.
 - **App Sandboxed** — Runs strictly inside macOS App Sandbox (`com.apple.security.app-sandbox = true`).
-- **Zero Network Entitlements** — The binary has no outgoing or incoming network permissions. It cannot phone home.
+- **Online Only for Updates** — Once a day the app checks for a new version. You can switch this off, and nothing is installed without your approval.
 - **Local-Only Learning** — Never stores absolute screen coordinates, clicks, keystrokes, or window titles. One-click **Reset** clears learned motion profiles immediately.
 
 Read the full [Privacy Policy](PRIVACY.md) and [Freeware EULA](LICENSE).

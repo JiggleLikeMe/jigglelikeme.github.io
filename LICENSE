@@ -19,7 +19,7 @@ You may NOT:
 You may share links to the official website (https://jigglelikeme.github.io/) or official GitHub Releases page. You may not mirror, repackage, or redistribute modified copies of the Software without prior written permission from the Author. Unmodified copies of the officially signed and notarized .dmg installer may be deployed internally within an organization (e.g., via MDM) at no cost.
 
 4. PRIVACY
-The Software operates entirely locally on your Mac with zero telemetry and zero network entitlements. Details are described in the Privacy Policy (https://jigglelikeme.github.io/privacy.html).
+The Software keeps what it learns on your Mac and contains no telemetry. It connects to the internet only to look for and download updates. Details are described in the Privacy Policy (https://jigglelikeme.github.io/privacy.html).
 
 5. DISCLAIMER OF WARRANTY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. YOU USE THE SOFTWARE AT YOUR OWN RISK, INCLUDING COMPLIANCE WITH ANY WORKPLACE OR IT POLICIES APPLICABLE TO YOUR DEVICE.
