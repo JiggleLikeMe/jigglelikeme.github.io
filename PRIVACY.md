@@ -1,6 +1,6 @@
 # Privacy Policy — Jiggle Like Me
 
-**Effective Date:** December 22, 2026  
+**Effective Date:** December 28, 2026  
 **Developer:** Zdenek Neuman  
 **Contact:** [jigglelikeme@proton.me](mailto:jigglelikeme@proton.me)
 
